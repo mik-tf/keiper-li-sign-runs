@@ -1,10 +1,11 @@
 """Step 1: rigorous zeros of zeta (python-flint = FLINT/Arb), completeness and simplicity check.
 Usage: python zeros.py NZEROS out.json
 Certified part (ball arithmetic):
-  * Arb acb.zeta_zeros(1, N+1): N+1 isolated zeros on the critical line (Arb, Turing/Platt isolation).
+  * Arb acb.zeta_zeros(1, N+1): N+1 isolated zeros on the critical line (Arb; in this range by Gram blocks and Rosser's rule).
   * T = dyadic point strictly between zero N and zero N+1.
-  * arb.zeta_nzeros(T) = N(T), the number of zeros (with multiplicity) in 0<Im<=T, rigorous per Arb
-    docs (Turing's method, Trudgian's S(t) bound; from memory, check). It must be the exact integer N.
+  * arb.zeta_nzeros(T) = N(T), the number of zeros (with multiplicity) in 0<Im<=T, rigorous per Arb:
+    below the 13999526-th zero Arb counts by Gram blocks and Rosser's rule, whose range rests on Brent 1979
+    (see the paper, lemma on the listed zeros, part (b)). It must be the exact integer N.
   * Independent of Arb's isolation: Hardy Z(t) evaluated in balls at mid-eps and mid+eps for every
     listed zero must be nonzero with opposite signs. So each disjoint interval holds a zero of Z, hence N
     distinct zeros, hence (count = N(T)) every zero up to T is listed, on the line, and simple.

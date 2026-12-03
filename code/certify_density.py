@@ -76,7 +76,7 @@ def ReThat(sig, tau, L2):
     return L2 * g.real
 
 
-# ---------------- setup (module level, inherited by forked workers) ----------------
+# ---------------- setup (G is filled per process by init_worker, which calls setup) ----------------
 G = {}
 
 
@@ -106,6 +106,13 @@ def setup(zpath, fs, ft):
     G.update(Aq=Aq, thT=thT, N=N, gam=gam, th=th, a=a, C=C, Tt=Tt, thm=thm, Sd=Sd, L=L, Lfr=Lfr, hs=hs, ht=ht, hs_fr=hs_fr, ht_fr=ht_fr,
              c=c, sn=sn, omc=[1 - x for x in c], M0=M0, M1=M1, M2=M2, T=zj["T"],
              area=L * L / 2, th1=th[0], f=hs * ht / (4 * arb.pi() ** 2))
+
+
+def init_worker(z, fs, ft, nt, bound, diag_nobeyond):
+    # works under any start method: each worker rebuilds G from the same inputs as the parent
+    setup(z, fs, ft)
+    G["nt"] = nt; G["bound"] = bound
+    if diag_nobeyond: G["Tt"] = arb(0)
 
 
 # ---------------- lattice rows ----------------
@@ -226,7 +233,7 @@ def main():
         json.dump(res, open(A.out, "w"), indent=1); return
     t = time.time()
     rows = {}
-    with Pool(A.workers) as pool:
+    with Pool(A.workers, initializer=init_worker, initargs=(A.z, A.fs, A.ft, A.nt, A.bound, A.diag_nobeyond)) as pool:
         for r in pool.imap_unordered(row, range(-ns, ns + 1), chunksize=1):
             rows[r[0]] = r
             if len(rows) % 50 == 0: print(f"rows {len(rows)}/{2*ns+1} {time.time()-t:.0f}s", flush=True)

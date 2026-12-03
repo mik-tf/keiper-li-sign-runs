@@ -7,11 +7,12 @@ authors:
     given-names: Michaël
     orcid: "https://orcid.org/0009-0003-0017-7658"
     affiliation: "Independent researcher"
-version: "1.2.2"
+version: "1.2.3"
 doi: "10.5281/zenodo.24486137"
-date-released: "2026-11-27"
+date-released: "2026-12-03"
 license: CC-BY-4.0
 repository-code: "https://github.com/mik-tf/keiper-li-sign-runs"
+abstract: "Assuming the Riemann hypothesis, the second differences of the Li coefficients never keep one sign for more than 621 terms in a row, and each sign has runs of at least 312. Version 1.2.3 corrects four statements of version 1.2.2; see the Version history."
 keywords:
   - Keiper-Li coefficients
   - Li's criterion

@@ -70,9 +70,9 @@ Hypotheses that remain (Props in the signature, not axioms): `RiemannHypothesis`
 (`LiSecondDiff c`, `LiWeightSum`), the certified zero intervals (`ZeroIntervals 2000 loQ hiQ`) and their
 ordering is now proved (`intervalsOrdered`), not assumed.
 
-## Step B3: the 622 numerics, proved in Lean (paper 2's published bound)
+## Step B3: the 622 numerics, proved in Lean (this paper's published bound)
 
-Lean now checks paper 2's published bound: runs of equal sign of the Keiper-Li coefficients have length at most 621
+Lean now checks this paper's published bound: runs of equal sign of the Keiper-Li coefficients have length at most 621
 (every window of 622 consecutive `n >= 1` has a `c n > 0` and a `c n < 0`), under RH, given the Li formula identities
 and the certified zero intervals. `KeiperComb.N622.theoremA'_622_numerics` and `theoremA'_622_runs_numerics`
 (`M = 7`, eight chain vectors, one weight vector); `#print axioms`: propext, Classical.choice, Quot.sound only.
@@ -83,17 +83,16 @@ Build (from this directory, no `ulimit -v`):
     LEAN_NUM_THREADS=1 lake build KeiperComb.Numerics622Assembly
 
 The 19 chunks `Numerics622C00` to `C18` took 36.5 CPU minutes in total (largest peak 9.25 GB, C00). The assembly alone
-(chunks built): 385 s, 6.9 GB peak, on a loaded server (load about 110), one thread.
+(chunks built): 15 min 52 s wall, 24387220 kB peak, on a loaded machine (`logs/fidelity_r1_Numerics622Assembly.log`).
 
 Build (the numerics modules are not in the default target; run from this directory):
 
     LEAN_NUM_THREADS=1 lake build KeiperComb.Numerics711Assembly
 
 Do not set `ulimit -v`: Lean maps Mathlib and fails with "failed to create thread". Each chunk module
-`Numerics711C00` to `C18` (100 zeros each) builds on its own and the assembly reuses their oleans.
-Measured on a loaded 28-thread server, one thread: the assembly alone (chunks already built) takes 2 min 14 s
-wall and 7.0 GB peak. The 19 chunks cost about 42 minutes of CPU in total (largest single module 10 GB peak,
-most about 8.3 GB), so a clean build is about 45 minutes of CPU, roughly an hour of wall on one thread.
+`Numerics711C00` to `C18` (200, 200, 100 each for C02 to C16, 99 and 1) builds on its own and the assembly reuses their oleans.
+The assembly alone (chunks already built): 40 min 17 s wall, 24232592 kB peak, on a loaded machine (`logs/fidelity_r1_Numerics711Assembly.log`).
+The 19 chunks cost about 43 minutes of CPU in total (2588 s; most peak at about 8.3 GB, C00, C01, C04 and C05 at about 10 GB).
 
 ## Fidelity review r1 fixes (2026-11-24)
 

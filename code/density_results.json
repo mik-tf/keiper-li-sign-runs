@@ -47,8 +47,8 @@
   }
  },
  "lattice_points": 489258,
- "run_seconds": 111.09353733062744,
- "total_seconds": 122.13349318504333,
+ "run_seconds": 215.43269062042236,
+ "total_seconds": 227.57468676567078,
  "th1_over_pi": "0.0225103222285",
  "workers": 16,
  "floatcheck_central_float": 6.070121388601882e-06
