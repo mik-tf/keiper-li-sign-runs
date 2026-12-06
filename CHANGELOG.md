@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.2.3 (2026-12-02)
+## 1.2.4 (2026-12-06)
+
+- "What the density says" compared the density of sign changes with the first zero's angle over pi and called it "of the lowest frequency alone". The term of the first zero has the largest angle, so the highest frequency among the terms of $c_n$. The sentence now says "of the first zero's term alone"; the numbers are unchanged.
+- "Prior art": the words "the lowest frequency" were carried over from the sign changes of $\psi(x)-x$ to $c_n$, where they do not hold. The rate found is now compared with that of the first zero's term, which has the highest frequency.
+- The heading of the Version history entry for 1.2.3 gave 2 December 2026; that version was released on 3 December 2026. The date of version 1.2.3 is corrected in the Version history of the paper and in this file's own heading.
+
+## 1.2.3 (2026-12-03)
 
 - Two statements corrected after an outside reading (the Lemma 8 correction, the cross-check correction and the notation wording below come from our own review): the remark in the proof of the comb inequality (Appendix A) no longer says that $P_1$ is irrational (this is not known; the argument does not use it); "The gap" now says which ranges this paper leaves open and that [27] narrows them (592 under RH; 589 under its further hypotheses). The remark on the limits of the method (a late first trough occurs) is true and is not withdrawn; it is reworded and now gives its short proof. Updates: the Lean remark gives both bounds of [27] (runs of at most 593 and 592) and says what the Lean check of 593 in [27] assumes and trusts (592 is not checked in Lean); reference [27] names version 1.3.2 or later (592 first appears in 1.3.0, and the trusted inputs of its Lean check are listed from 1.3.2). No theorem or certificate changes.
 
