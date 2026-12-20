@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3 (2026-12-20)
+
+- Added canonical Page-1 author ORCID, Keywords, and Version/DOI front matter.
+- Refined the abstract, added reference [30] (exact torus run length 590), tightened the Alpöge remark, and neutralized prior-art phrasing.
+- Added Pandoc table caption and prose bridges around figures and lists, removed raw LaTeX ragged-right wrappers in Appendix B, standardized the Concluding remarks heading, updated author formatting in [8] and [25], and rebuilt the PDF.
+- No theorem, proof, constant, or certificate value changes.
+
 ## 1.2.4 (2026-12-06)
 
 - "What the density says" compared the density of sign changes with the first zero's angle over pi and called it "of the lowest frequency alone". The term of the first zero has the largest angle, so the highest frequency among the terms of $c_n$. The sentence now says "of the first zero's term alone"; the numbers are unchanged.

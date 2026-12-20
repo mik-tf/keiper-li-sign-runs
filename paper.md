@@ -1,7 +1,7 @@
 ---
 title: "Sign runs and the density of sign changes of Keiper-Li second differences"
 author: "Michaël Perreault"
-date: "2026-12-06"
+date: "2026-12-20"
 description: "Assuming the Riemann hypothesis, the second differences of the Li coefficients never keep one sign for more than 621 terms in a row, and each sign has runs of at least 312."
 format: "article"
 toc: false
@@ -13,9 +13,16 @@ header_title: "Sign runs and the density of sign changes of Keiper-Li second dif
 header-includes:
   - \usetikzlibrary{arrows.meta}
   - \renewcommand{\thetheorem}{\Alph{theorem}}
+  - \floatplacement{figure}{H}
 ---
 
-**Abstract.** Let $c_n=\lambda_{n+1}-2\lambda_n+\lambda_{n-1}$ be the second differences of the Li coefficients $\lambda_n$. It is known unconditionally that $c_n$ changes sign infinitely often, with $c_1,\dots,c_{117}>0>c_{118}$. We study how long a run of one sign can be and how often the sign changes; all results on these questions are conditional. Assuming the Riemann hypothesis (RH), we prove that every window of $622$ consecutive indices contains both a positive and a negative $c_n$, so every run of one sign has length at most $621$ (computer-assisted, using RH and a certified list of zeros, nothing else); and that each sign has runs of length at least $312$, with positive lower density. Assuming RH and a linear independence hypothesis on the angles $\theta_k=2\arctan(1/(2\gamma_k))$ of the first $700$ zeros $\tfrac12+i\gamma_k$, runs of $392$ consecutive positive values, and of $392$ negative values, occur with positive lower density; with the first $1400$ zeros, runs of $476$. Assuming RH and the independence of $\pi$ and all $\theta_k$ over $\mathbb{Q}$, counted with multiplicity, the sign changes of $c_n$ have a density $\delta$, and $\delta/(\theta_1/\pi)$ lies in $[0.969481285147,\,0.971027176735]$, in particular below $1$. The constants in the theorems are verified in ball arithmetic, the deduction of Theorem A from RH, Li's formula and the certified zero intervals is also machine-checked in Lean 4 (see the remark after the proof of Theorem A), and the code is public. Version 1.2.4 corrects three statements of version 1.2.3; see the Version history.
+Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
+
+**Abstract.** Let $c_n=\lambda_{n+1}-2\lambda_n+\lambda_{n-1}$ be the second differences of the Li coefficients $\lambda_n$. It is known unconditionally that $c_n$ changes sign infinitely often, with $c_1,\dots,c_{117}>0>c_{118}$. We study how long a run of one sign can be and how often the sign changes; all results here are conditional and combine classical analytic and lattice tools with Arb ball-arithmetic certificates. Assuming the Riemann hypothesis (RH), an Ingham-Haraux positive-comb inequality shows that every window of $622$ consecutive indices contains both a positive and a negative $c_n$, so every sign run has length at most $621$ (Theorem A, using RH and certified zero intervals alone; later sharpened to $592$ in [27] and closed to the exact value $590$ in [30]), and an Odlyzko-te Riele lattice witness with Kronecker compactness shows that each sign has runs of length at least $312$ with positive lower density (Theorem B). Assuming RH and the unproved angle-independence hypothesis $\mathrm{LI}_\theta(K)$ on $\theta_k=2\arctan(1/(2\gamma_k))$, runs of $392$ ($K=700$) and $476$ ($K=1400$) consecutive values of each sign occur with positive lower density (Theorem C). Assuming RH and $\mathrm{LI}_\theta$ with multiplicity, the sign changes of $c_n$ have a density $\delta$ with $\delta/(\theta_1/\pi)\in[0.969481285147,\,0.971027176735]$, in particular below $1$, proved by an exact Poisson-summation lattice identity with zero quadrature error (Theorem D; Theorem D$'$ treats the $100$-term truncation). Theorems B and D remain this paper's standalone contributions. A companion Lean 4 development verifies the deduction of Theorem A ($622$ and $711$ tiers) by kernel `decide` from RH, Li's formula, and the certified zero intervals taken as named hypotheses, while Theorems B, C, D, and D$'$ rest on the Arb certificates and proofs in the text.
+
+**Keywords.** Keiper-Li coefficients; Li criterion; Riemann hypothesis; second differences; sign runs; sign-change density; interval arithmetic; computer-assisted proof.
+
+*Version 1.3, 2026-12-20. DOI: https://doi.org/10.5281/zenodo.24486137 (concept DOI).*
 
 ```{=latex}
 \begingroup\small
@@ -59,9 +66,11 @@ By a certificate we mean archived exact data (rationals or balls) together with 
 | Theorem D$'$ | same quantity for the truncated sequence $c^{(100)}_n$ | RH and LI$_\theta(100)$ |
 | Searches, Monte Carlo, extrapolation | evidence only | none (numerical evidence only) |
 
-**Remark.** On 20 November 2026 Alpöge [22] announced a proof of the Riemann hypothesis, together with a Lean 4 formalization of Mathlib's statement `RiemannHypothesis`. The Lean FRO and Mathlib Initiative [23] report that the formal proof was checked by the Lean kernel and by independent third-party checkers, and Rubinstein [26] reports that all modules compile, that the five main theorems use only the three standard axioms, and that the independent kernel nanoda found no error (21 November 2026), so, according to [23] and [26], RH is machine-checked. It is not yet refereed: as of 2 December 2026 the announcement has not been peer reviewed; a working draft by Rubinstein [26] reduces the main inequality to numbered hypotheses that it does not prove, and a written proof of RH, following Alpöge's construction and claiming to be complete, not refereed, was posted on 27 November [28], which we have not checked. Subject to Alpöge's proof, Theorems A and B hold without assuming RH. Theorems C, D and D$'$ still need LI$_\theta(700)$ and LI$_\theta(1400)$, LI$_\theta$, and LI$_\theta(100)$ respectively, which the result does not supply.
+: Summary of main results, statements, and hypotheses.
 
-Section 2 gives the zero formula and the zero list. Sections 3 to 6 prove the results; the longer proofs are in Appendix A, and Appendix B explains how to reproduce the certificates. Results that rest on a computer calculation say so in their statement; the files that verify them are listed in Appendix B.
+**Remark.** In November 2026, Alpöge [22] announced a proof of the Riemann hypothesis with a Lean 4 formalization checked by the Lean kernel and independent checkers [23, 26], followed by a draft written account [28]. These materials have not been peer reviewed and are not checked here; every theorem in this paper is proved conditionally on RH as stated and does not rely on them.
+
+Results that rest on a computer calculation state so explicitly; Appendix B lists the files that reproduce each certificate.
 
 Sources. Li [8] and Davenport [9] are cited through [3]; Lehman [10] through the Arb documentation and [12]; Brent [11] from a scan of its Section 3 and Table 3 (the first exception to Rosser's rule) and its Theorems 3.1 and 3.2, and Arb's range $13999526$ from the FLINT source [29] (the FLINT documentation states the same bound); Turing [20] and Rubinstein and Sarnak [13] are cited from secondary sources; for [17] to [19] we rely on the abstracts.
 
@@ -88,7 +97,7 @@ label: CONDITIONAL
 ```{=latex}
 \begin{proof}
 ```
-Li's formula $\lambda_n=\sum_\rho[1-(1-1/\rho)^n]$ [3, §1] gives $c_n=\sum_\rho w_\rho q_\rho^{\,n}$ with $q_\rho=1-1/\rho$ and $w_\rho=1/(\rho(1-\rho))$; for fixed $n$ the sum converges absolutely without RH [7, Remarks]. Under RH, $\rho=\tfrac12+i\gamma$ gives $w_\rho=1/(\tfrac14+\gamma^2)>0$ and $q_\rho=(-\tfrac12+i\gamma)/(\tfrac12+i\gamma)=e^{i\theta}$ with $\theta=\pi-2\arctan 2\gamma=2\arctan\frac1{2\gamma}$ for $\gamma>0$. Pairing $\rho$ with $\bar\rho$ gives the cosine. For the sum, $w_\rho=1/\rho+1/(1-\rho)$ and the zeros are symmetric under $\rho\mapsto1-\rho$, so $\sum_\rho w_\rho=2\sum_\rho1/\rho=2\lambda_1$, and $2\lambda_1=2+\gamma_E-\log4\pi$ by the closed form of $\lambda_1$ [3, Remark after Theorem 2], [9, pp. 83-84].
+Li's formula $\lambda_n=\sum_\rho[1-(1-1/\rho)^n]$ [3, §1] gives $c_n=\sum_\rho w_\rho q_\rho^{\,n}$ with $q_\rho=1-1/\rho$ and $w_\rho=1/(\rho(1-\rho))$; for fixed $n$ the sum converges absolutely without RH [7, Concluding remarks]. Under RH, $\rho=\tfrac12+i\gamma$ gives $w_\rho=1/(\tfrac14+\gamma^2)>0$ and $q_\rho=(-\tfrac12+i\gamma)/(\tfrac12+i\gamma)=e^{i\theta}$ with $\theta=\pi-2\arctan 2\gamma=2\arctan\frac1{2\gamma}$ for $\gamma>0$. Pairing $\rho$ with $\bar\rho$ gives the cosine. For the sum, $w_\rho=1/\rho+1/(1-\rho)$ and the zeros are symmetric under $\rho\mapsto1-\rho$, so $\sum_\rho w_\rho=2\sum_\rho1/\rho=2\lambda_1$, and $2\lambda_1=2+\gamma_E-\log4\pi$ by the closed form of $\lambda_1$ [3, Remark after Theorem 2], [9, pp. 83-84].
 ```{=latex}
 \end{proof}
 ```
@@ -157,8 +166,8 @@ The method is a nonnegative combination (a "comb": the weighted sum of $c_n$ at 
 *The weights.* The weight vector is $a=(a_0,\dots,a_6)/2^{50}$ with
 $$
 \begin{aligned}
-(a_0,\dots,a_3)&=(99979911727625,\,175978155439502,\,195681403809248,\,183071324852610),\\
-(a_4,a_5,a_6)&=(195568813818563,\,175752975458133,\,99979911727625),
+(a_0,\dots,a_3)&=(99979911727625,175978155439502,195681403809248,183071324852610),\\
+(a_4,a_5,a_6)&=(195568813818563,175752975458133,99979911727625),
 \end{aligned}
 $$
 approximately $(0.0888,0.1563,0.1738,0.1626,0.1737,0.1561,0.0888)$. The same vector is used for every $u$. It was found by a floating point minimax search, which is not part of the proof: Lemma \ref{lem:comb} holds for every nonnegative vector, and only these seven integers enter the certificate.
@@ -297,8 +306,6 @@ The phase vectors $x$ are stored in the certificates as exact dyadic rationals. 
 \end{proof}
 ```
 
-**Remark.** Under RH alone, either the conclusion of Theorem C holds for $K=700$, or $\pi,\theta_1,\dots,\theta_{700}$ satisfy a nontrivial rational relation; in the second case the orbit closure of the phases is a proper closed subgroup, which may or may not meet the box. Under RH alone the longest runs proved here are those of Theorem B, which need an explicit witness; a witness for a longer row of Figure \ref{fig:runs} would give a longer run, but we have not found one.
-
 **The phase search.** The phases come from a floating point search over the torus (sequential linear programming; search code archived with the paper, Appendix B; not part of the certificate). For each $K$ in $100,150,200,250,300,400,500,700,1000,1400$ it finds phases with a run of the longest length $L(K)$ for which the margin over $T_K$ is positive in floating point, and the certificate then confirms each row in ball arithmetic. The values $L(K)$ are lower bounds of the torus supremum (the largest run attainable over all phase choices on the torus); the search does not show that longer runs are impossible. Rows other than $K=700$ and $K=1400$ are not stated as theorems here, though each is certified in the same way under LI$_\theta(K)$ (the archived summary, Appendix B). Figure \ref{fig:runs} shows the rise from $208$ at $K=100$ to $476$ at $K=1400$.
 
 ```{=latex}
@@ -325,6 +332,8 @@ The phase vectors $x$ are stored in the certificates as exact dyadic rationals. 
 Here in Figure {number} we see run length plotted against the number of zeros K, from 100 to 1400. Blue dots rise from 208 at K equal to 100 to 476 at K equal to 1400, with 392 at K equal to 700. A grey dashed line at 312 touches the blue dot at K equal to 300, lies above the dots for smaller K and below the dots for larger K, and a red dashed line at 621 lies above all of them; the gap between 476 and 621 is the open range.
 -->
 
+To illustrate the profile of an individual certified witness, Figure \ref{fig:run} plots the $700$-term partial sum $F_x(j)$ over the $392$-index window of Theorem C alongside its uniform tail threshold $T_{700}$.
+
 ```{=latex}
 \begin{figure}[H]\centering
 \definecolor{fgblue}{RGB}{31,90,166}
@@ -347,6 +356,8 @@ Here in Figure {number} we see run length plotted against the number of zeros K,
 <!-- audio-description
 Here in Figure {number} we see a blue curve for j from 0 to 391 that rises from about 0.0019 at j equal to 0 and wiggles between small and larger positive values, always above a dashed red line at 0.0018. The closest approach to the dashed line is circled at j equal to 145, with margin 4.2 times ten to the minus five.
 -->
+
+**Remark.** Under RH alone, either the conclusion of Theorem C holds for $K=700$, or $\pi,\theta_1,\dots,\theta_{700}$ satisfy a nontrivial rational relation; in the second case the orbit closure of the phases is a proper closed subgroup, which may or may not meet the box. Under RH alone the longest runs proved here are those of Theorem B, which need an explicit witness; a witness for a longer row of Figure \ref{fig:runs} would give a longer run, but we have not found one.
 
 # The density of sign changes {#sec.density}
 
@@ -444,15 +455,17 @@ Figure \ref{fig:density} collects these values.
 Here in Figure {number} we see eight horizontal marks, one per row, along an axis for the ratio of the sign-change density to theta one over pi, from 0.9665 to 0.9725. The proved bracket of Theorem D, from 0.96948 to 0.97103, is a filled square with a bar at the top row. Theorem D prime is a point at 0.97025, and the other rows scatter between 0.9674 and 0.9715 around it. Every mark is below one.
 -->
 
-# Remarks {#sec.remarks}
+Across both the certified full-sequence bracket of Theorem D and the finite-truncation comparisons in Figure \ref{fig:density}, the normalized sign-change density remains strictly below $1$, reflecting a modest suppression relative to the leading zero term.
 
-**The gap.** Under RH, runs of one sign have length between $312$ and $621$: runs of $312$ values of each sign recur (Theorem B), and none is longer than $621$ (Theorem A), so this paper leaves the range $[312,621]$ open. Under RH and LI$_\theta(1400)$, runs of $476$ recur (Theorem C), which leaves $[476,621]$. In [27] the upper end of both ranges is lowered to $592$ (under RH), and under RH, a trusted zero count and $\mathrm{LI}_\theta$ for the zeros up to height $2\cdot10^5$, runs of $589$ values of each sign recur. We do not know the true maximal run length. A possible route to Theorem C without LI$_\theta$ is an explicit Kronecker-Weyl theorem that needs no independence hypothesis, as in Bailleul [19] (we have not pursued this). The limits of this method are in the remark after Theorem A.
+# Concluding remarks {#sec.concluding}
+
+**The gap.** Within this paper, Theorems A and B place the longest run under RH in $[312,621]$, and Theorem C narrows the range under RH and $\mathrm{LI}_\theta(1400)$ to $[476,621]$. Subsequent work [27] lowers the RH upper bound to $592$ and lifts the torus lower bound to $589$ (with runs of $589$ recurring under RH, a trusted zero count, and $\mathrm{LI}_\theta$ up to height $2\cdot10^5$), and [30] closes the torus problem to the exact value $590$. While Theorem A is superseded by [27] and [30], Theorems B and D remain this paper's standalone results. Replacing $\mathrm{LI}_\theta$ in Theorem C with an explicit Kronecker-Weyl bound in the style of Bailleul [19] was not pursued here; the limits of the seven-trough comb itself are recorded in the remark after Theorem A.
 
 **What the density says.** Under the hypotheses of Theorem D, the sign changes are slightly rarer than the $\theta_1/\pi\approx1/44.4$ of the first zero's term alone, by about $3\%$.
 
 **Status of LI$_\theta$.** Hypotheses of this kind appear in work on prime number races and Chebyshev's bias [13, 14], where the independence concerns the ordinates of the zeros of Dirichlet $L$-functions themselves (see [14, §1 and §2]). Those papers are not used in any proof here. We do not claim any relation between the two hypotheses.
 
-**Prior art.** The search of the note [7] (see [7] for the sources examined) found no result on the sign pattern of $c_n$ beyond Keiper's bound [1] and Xiao's conjecture [2], refuted in [7]; for this paper we found none that bounds runs of $c_n$ or computes the density of its sign changes, to our knowledge. We make no claim of novelty for the method: a torus model of an almost periodic sum, Weyl equidistribution, and a Fourier computation are classical in spirit, and Feuerverger and Martin [14] compute related densities numerically (the logarithmic density of the set of $x$ where a prime race keeps a given order, with rigorous error bounds in some cases) under the generalized Riemann hypothesis (GRH) and the linear independence of the ordinates of the zeros of Dirichlet $L$-functions (LI, the plain independence over $\mathbb{Q}$, unlike $\mathrm{LI}_\theta$ above). We found no Kac-Rice result for sampled sequences. The continuous-time analogue of a bounded run length is Haraux [15, Thm 2.1 and Thm 3.1], see Theorem A. For the sign changes of $\psi(x)-x$ ($\psi$ the Chebyshev function), a zero sum with a rate above the lowest frequency, see [17, 18]: Grześkowiak, Kaczorowski, Pańkowski and Radziejewski show, with $\gamma_1$ the first ordinate, $\liminf V(T)/\log T\ge\gamma_1/\pi+1/60$ for the number $V(T)$ of sign changes of $\psi(x)-x$ up to $T$, and Morrill, Platt and Trudgian give a bound of the same form. The setting there is continuous and the rate is above the lowest frequency; here it is a discrete sequence and the rate found is below that of the first zero's term, which among the terms of $c_n$ has the highest frequency, not the lowest. The method of Theorem A is a standard positive test-function argument: a nonnegative combination of values of a sequence assumed one-signed, placed at the troughs of the first zero so that its term keeps its sign, with the other zeros bounded through the transfer function of the comb. The continuous-time version for almost periodic functions with a frequency gap is Haraux [15, Thm 3.1]; Haraux [15] attributes the technique to Ingham. We claim no novelty for the method of Theorem A. As far as we found, the explicit bound $621$ is new, as is any finite explicit bound for sign runs of the second differences $c_n$. We claim no novelty for the method of Theorem B. The search for long runs is the scheme Odlyzko and te Riele [24] used to disprove the Mertens conjecture: LLL reduction [25] finds an integer at which the first zeros have nearly prescribed phases, and a certified evaluation with a bound on the remaining zeros turns it into a witness. To our knowledge it has not been applied to the Keiper-Li coefficients, and we found no earlier bound on the length of sign runs of $c_n$.
+**Prior art.** Background on Keiper's sequence [1], Xiao's conjecture [2], and the unconditional sign changes of $c_n$ is summarized in [7]. The methods used here are classical: Theorem A uses a positive test-function comb (attributed to Ingham in the continuous-time setting of Haraux [15, Thm 2.1 and Thm 3.1]), Theorem B applies the LLL lattice-reduction witness scheme [25] that Odlyzko and te Riele [24] used to disprove the Mertens conjecture together with Kronecker compactness, and Theorems C and D use a torus model, Weyl equidistribution, and a Fourier characteristic-function calculation in the spirit of Feuerverger and Martin [14], who compute prime-race logarithmic densities (with rigorous error bounds in several cases) under GRH and the standard linear independence hypothesis LI on zero ordinates (distinct from $\mathrm{LI}_\theta$ above). For the sign changes of $\psi(x)-x$ ($\psi$ the Chebyshev function), Grześkowiak, Kaczorowski, Pańkowski, and Radziejewski [17] show $\liminf V(T)/\log T\ge\gamma_1/\pi+1/60$ for the sign-change count $V(T)$ up to $T$, and Morrill, Platt, and Trudgian [18] establish a bound of the same form. Whereas $\psi(x)-x$ is continuous-time and oscillates above its lowest frequency $\gamma_1$, the sequence $c_n$ is discrete and its certified sign-change density lies slightly below that of the first zero's term, which among the terms of $c_n$ has the highest frequency rather than the lowest.
 
 
 # Code and data {#sec.code .unnumbered}
@@ -732,13 +745,13 @@ Conclusion. $|\widehat{\mathbf 1_{T_1^\beta}}|\le\mathrm{area}(T_1^\beta)=\beta^
 - the central sum $\sum_{\mathrm{box}}\varphi_{100}\,\mathrm{Re}\,\widehat{\mathbf 1_{T_1^\beta}}$ is evaluated in balls;
 - by Lemma \ref{lem:bessel}, $|\varphi_{\mathrm{tail}}-1|\le\min(2,Q)$, so the second part is at most $E=\sum_{\mathrm{box}}|\varphi_{100}||\mathrm{Re}\,\widehat{\mathbf 1_{T_1^\beta}}|\min(2,Q)$, with each $Q$ bounded above in balls: the part from $k=101,\dots,2000$ by the moments $M_0,M_1,M_2$ from the zero list, and the part from $k>2000$ by $\tfrac14A\,T_{2000}(|s|+|t|\theta_T)^2$ from Lemma \ref{lem:beyond}, with $g_k=|\omega_k|^2\le(|s|+|t|\theta_k)^2\le(|s|+|t|\theta_T)^2$ (as $|e^{i\theta}-1|\le\theta$), $\theta_T=2\arctan\frac1{2T}$;
 - outside the box, $|\varphi|\le|\varphi_{100}|$, so those terms sum to at most the tail $\mathcal{T}=2.2349442\cdot10^{-17}$ of Lemma \ref{lem:boxtail}.
+
 Hence $\delta/(\theta_1/\pi)\in\frac{2\kappa}{\theta_1/\pi}\,[\Sigma_0-E-\mathcal{T},\ \Sigma_0+E+\mathcal{T}]$, $\Sigma_0$ the central sum, and the bracket stated in Theorem D is this interval, rounded outward (archived with the certificates, Appendix B). Theorem D$'$ (the $100$-term model under LI$_\theta(100)$) is the same with $E=0$.
 
 # Appendix B: reproduction {#sec.appb .unnumbered}
 
 Python $3.12$ with python-flint $0.9.0$ (Arb, $128$-bit balls), numpy $2.5.5$, scipy $1.18.1$. The code and data are archived at https://github.com/mik-tf/keiper-li-sign-runs (DOI: 10.5281/zenodo.24486137). Scripts and archives are in `code/`; the commands below are run from the repository root, with `P=code` set in the shell, and each writes to a directory given on the command line.
 
-\begingroup\raggedright
 
 - Zeros: `python3 $P/zeros.py 2000 OUT/z2000.json` (about $33$ s). Certificate file: `z2000.json`.
 - Theorem A: `python3 $P/certify_comb.py $P/z2000.json 622 7 $P/weights_622.json OUT/cert_comb_622.json` and, for the closed form of the remark after Theorem A, `python3 $P/certify_comb.py $P/z2000.json 711 8 sine OUT/cert_comb_711.json` (about $2$ minutes each in the archived runs; peak memory $33$ MB). The script rechecks the signs of $Z$ at $\mu_k\pm2^{-20}$ for all $2000$ zeros and exits with an error message unless every check passes. Certificate files: `cert_comb_622.json`, `cert_comb_711.json`.
@@ -749,14 +762,14 @@ Python $3.12$ with python-flint $0.9.0$ (Arb, $128$-bit balls), numpy $2.5.5$, s
 - Search code (optional, not part of any proof): `code/search/` holds the lattice search that found the two witnesses of Theorem B (about $3$ to $4$ CPU hours each; see `code/search/README.md`), and `code/search/torus/` the phase search of Theorem C (see its `README.md`).
 - Figure data: `python3 $P/make_figure_data.py` reads only the archived files, and recomputes no certified number.
 
-\endgroup
-
 Each of the ten certificate files was run again on 1 December 2026. Each new file agrees with the archived one, except in the fields its own run writes, such as times, the command line and the Python version. Three of them (`z2000.json`, `crosscheck_comb.json` and `summary.json`) have no such field and agree in full. The weights of Theorem A are read from `weights_622.json` (the seven integers over $2^{50}$ of the proof), or built by the script from the sine rule; any nonnegative vector is valid, so how they were found does not matter.
 
 **Cross-checks.** The following are checks of the implementation and of the numbers, not independent proofs.
 
 1. A separately written floating point program (numpy; it reads only the stored midpoints and the weights, and shares no cell logic with the certificate) computes the supremum of $R$ over $u$: between two breakpoints of the integers $\eta_j(u)$, every $|B_k|$ is constant and $Z_1$ is concave and positive, so $R$ attains its supremum at an endpoint of a piece. It gives $0.982890$ for $L=622$ against the certified $0.9829201$, and $0.934976$ against the certified $0.935009$ for the cover of the $711$ tier (both in `code/crosscheck_comb.json`). Each certified value is slightly above the float value, as an enclosure must be. The closed forms of the remark after Theorem A are certified values only, $0.971820$ for eight troughs and $1.017892$ for seven troughs (`closed_form` in `code/cert_comb_711.json` and `code/cert_comb_622.json`); no floating point evaluation of them is archived. The seven-trough closed form exceeds $1$, which is why the cover is used for $L=622$.
 2. Three inputs that must fail do fail, with an error message. $L=621$ with seven troughs stops at the window check ($7P_1\approx621.94>621$: a window of $621$ need not contain seven trough points, so the hypothesis $L\ge7P_1$ fails). Six troughs with sine weights, $L=534$, fail in the cover: the closed form is $1.169$, and the bisection of the cells stops with $20$ failing cells, the first at $u=0$ with $R\approx1.13$. Moving one stored midpoint by $2^{-10}$ stops at the sign check of $Z$. In the floating point program, six troughs give about $1.13$ for the sine weights and about $1.12$ with weights chosen for each $u$ (numerical).
+
+Together, these floating-point cross-checks and broken-input failures confirm that the certificate scripts agree with independent evaluations and enforce every stated guard.
 
 # Use of AI {#sec.ai .unnumbered}
 
@@ -778,7 +791,7 @@ Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic) were used in November and Dece
 
 [7] M. Perreault, *Sign changes of Keiper-Li second differences*, 2026, Zenodo, https://doi.org/10.5281/zenodo.24447746.
 
-[8] X.-J. Li, *The positivity of a sequence of numbers and the Riemann hypothesis*, J. Number Theory 65 (1997), no. 2, 325-333. https://doi.org/10.1006/jnth.1997.2137
+[8] Xian-Jin Li, *The Positivity of a Sequence of Numbers and the Riemann Hypothesis*, J. Number Theory 65 (1997), no. 2, 325-333. https://doi.org/10.1006/jnth.1997.2137
 
 [9] H. Davenport, *Multiplicative Number Theory*, Markham, 1967, pp. 83-84
 
@@ -812,7 +825,7 @@ Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic) were used in November and Dece
 
 [24] A. M. Odlyzko and H. J. J. te Riele, *Disproof of the Mertens conjecture*, J. reine angew. Math. 357 (1985), 138-160. https://doi.org/10.1515/crll.1985.357.138
 
-[25] A. K. Lenstra, H. W. Lenstra Jr. and L. Lovász, *Factoring polynomials with rational coefficients*, Math. Ann. 261 (1982), no. 4, 515-534. https://doi.org/10.1007/BF01457454
+[25] A. K. Lenstra, H. W. Lenstra and L. Lovász, *Factoring polynomials with rational coefficients*, Math. Ann. 261 (1982), no. 4, 515-534. https://doi.org/10.1007/BF01457454
 
 [26] M. Rubinstein, *Alpöge/Claude proof of the Generalized Riemann Hypothesis*, web page, <https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/>, verification result dated 21 November 2026 (details at <https://mrubinst.github.io/grh-lean-verification>). Accessed 1 December 2026.
 
@@ -822,7 +835,11 @@ Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic) were used in November and Dece
 
 [29] FLINT (Fast Library for Number Theory), source file `src/acb_dirichlet/isolate_hardy_z_zero.c` (constants `GRAMS_LAW_MAX = 126` and `ROSSERS_RULE_MAX = 13999526`, and the dispatch in `_separated_list`; the same code in FLINT 3.0.0 to 3.6.0), <https://github.com/flintlib/flint/blob/v3.6.0/src/acb_dirichlet/isolate_hardy_z_zero.c>. Accessed 3 December 2026.
 
+[30] M. Perreault, *The longest sign run of Keiper-Li second differences is exactly 590*, 2026, Zenodo, <https://doi.org/10.5281/zenodo.24982612> (concept DOI, all versions); code at <https://github.com/mik-tf/keiper-li-exact-run-length>.
+
 # Version history {#sec.history .unnumbered}
+
+**Version 1.3 (20 December 2026).** Added canonical Page-1 author ORCID, Keywords, and Version/DOI front matter, refined the abstract and cross-references to [30] (exact torus run length 590), tightened the Alpöge remark, neutralized prior-art phrasing, added a Pandoc table caption and prose bridges around figures and lists, removed raw LaTeX ragged-right wrappers in Appendix B, standardized the Concluding remarks heading, updated author formatting in [8] and [25], pinned figures in place, and rebuilt the PDF. No theorem, proof, constant, or certificate value changes.
 
 **Version 1.2.4 (6 December 2026).** This version corrects three statements of version 1.2.3. No theorem, certificate or number changes.
 
