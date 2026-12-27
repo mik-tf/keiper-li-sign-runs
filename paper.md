@@ -18,7 +18,7 @@ header-includes:
 
 Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
-**Abstract.** Let $c_n=\lambda_{n+1}-2\lambda_n+\lambda_{n-1}$ be the second differences of the Li coefficients $\lambda_n$. It is known unconditionally that $c_n$ changes sign infinitely often, with $c_1,\dots,c_{117}>0>c_{118}$. We study how long a run of one sign can be and how often the sign changes; all results here are conditional and combine classical analytic and lattice tools with Arb ball-arithmetic certificates. Assuming the Riemann hypothesis (RH), an Ingham-Haraux positive-comb inequality shows that every window of $622$ consecutive indices contains both a positive and a negative $c_n$, so every sign run has length at most $621$ (Theorem A, using RH and certified zero intervals alone; later sharpened to $592$ in [27] and closed to the exact value $590$ in [30]), and an Odlyzko-te Riele lattice witness with Kronecker compactness shows that each sign has runs of length at least $312$ with positive lower density (Theorem B). Assuming RH and the unproved angle-independence hypothesis $\mathrm{LI}_\theta(K)$ on $\theta_k=2\arctan(1/(2\gamma_k))$, runs of $392$ ($K=700$) and $476$ ($K=1400$) consecutive values of each sign occur with positive lower density (Theorem C). Assuming RH and $\mathrm{LI}_\theta$ with multiplicity, the sign changes of $c_n$ have a density $\delta$ with $\delta/(\theta_1/\pi)\in[0.969481285147,\,0.971027176735]$, in particular below $1$, proved by an exact Poisson-summation lattice identity with zero quadrature error (Theorem D; Theorem D$'$ treats the $100$-term truncation). Theorems B and D remain this paper's standalone contributions. A companion Lean 4 development verifies the deduction of Theorem A ($622$ and $711$ tiers) by kernel `decide` from RH, Li's formula, and the certified zero intervals taken as named hypotheses, while Theorems B, C, D, and D$'$ rest on the Arb certificates and proofs in the text.
+**Abstract.** Let $c_n=\lambda_{n+1}-2\lambda_n+\lambda_{n-1}$ be the second differences of the Li coefficients $\lambda_n$. It is known unconditionally that $c_n$ changes sign infinitely often, with $c_1,\dots,c_{117}>0>c_{118}$. We study how long a run of one sign can be and how often the sign changes; all results here are conditional and combine classical analytic and lattice tools with Arb ball-arithmetic certificates. Assuming the Riemann hypothesis (RH), an Ingham-Haraux positive-comb inequality shows that every window of $622$ consecutive indices contains both a positive and a negative $c_n$, so every sign run has length at most $621$ (Theorem A, using RH and certified zero intervals alone; later sharpened to $592$ in [27] and closed to the exact value $590$ in [30]), and an Odlyzko-te Riele lattice witness with Kronecker compactness shows that each sign has runs of length at least $312$ with positive lower density (Theorem B). Assuming RH and the unproved angle-independence hypothesis $\mathrm{LI}_\theta(K)$ on $\theta_k=2\arctan(1/(2\gamma_k))$, runs of $392$ ($K=700$) and $476$ ($K=1400$) consecutive values of each sign occur with positive lower density (Theorem C). Assuming RH and $\mathrm{LI}_\theta$ with multiplicity, the sign changes of $c_n$ have a density $\delta$ with $\delta/(\theta_1/\pi)\in[0.969481285146,\,0.971027176736]$, in particular below $1$, proved by an exact Poisson-summation lattice identity with zero quadrature error (Theorem D; Theorem D$'$ treats the $100$-term truncation). Theorems B and D remain this paper's standalone contributions. A companion Lean 4 development verifies the deduction of Theorem A ($622$ and $711$ tiers) by kernel `decide` from RH, Li's formula, and the certified zero intervals taken as named hypotheses, while Theorems B, C, D, and D$'$ rest on the Arb certificates and proofs in the text.
 
 **Keywords.** Keiper-Li coefficients; Li criterion; Riemann hypothesis; second differences; sign runs; sign-change density; interval arithmetic; computer-assisted proof.
 
@@ -62,7 +62,7 @@ By a certificate we mean archived exact data (rationals or balls) together with 
 | Theorem A | every window of $622$ consecutive $n$ has both signs; runs have length $\le621$ | RH |
 | Theorem B | runs of length at least $312$ of each sign, of positive lower density | RH |
 | Theorem C | runs of $392$ (positive and negative) with lower density $\ge(r/\pi)^{700}$, $r\ge9.45\cdot10^{-4}$; runs of $476$ with $K=1400$ | RH and LI$_\theta(700)$; RH and LI$_\theta(1400)$ |
-| Theorem D | density $\delta$ of sign changes exists; the ratio $\delta/(\theta_1/\pi)$ lies in $[0.969481285147,0.971027176735]$ | RH and LI$_\theta$ with multiplicity |
+| Theorem D | density $\delta$ of sign changes exists; the ratio $\delta/(\theta_1/\pi)$ lies in $[0.969481285146,0.971027176736]$ | RH and LI$_\theta$ with multiplicity |
 | Theorem D$'$ | same quantity for the truncated sequence $c^{(100)}_n$ | RH and LI$_\theta(100)$ |
 | Searches, Monte Carlo, extrapolation | evidence only | none (numerical evidence only) |
 
@@ -370,7 +370,7 @@ Let $X=(X_k)$ be Haar distributed on the torus $\mathbb{T}^{\infty}=(\mathbb{R}/
 ```
 Assume RH and LI$_\theta$ with multiplicity: $\pi,\theta_1,\theta_2,\dots$, with $\theta_k$ listed with multiplicity, are linearly independent over $\mathbb{Q}$. Then the density $\delta$ of sign changes of $c_n$ exists, equals $\mathbb{P}\bigl(F(X)F(X+\Theta)<0\bigr)$, and
 $$
-0.969481285147\ \le\ \frac{\delta}{\theta_1/\pi}\ \le\ 0.971027176735 .
+0.969481285146\ \le\ \frac{\delta}{\theta_1/\pi}\ \le\ 0.971027176736 .
 $$
 In particular $\delta<\theta_1/\pi$.
 
@@ -399,7 +399,7 @@ Lemma \ref{lem:density} gives existence and the formula, Lemma \ref{lem:lattice}
 ```
 Assume RH and LI$_\theta(100)$. For the truncated sequence $c^{(100)}_n=\sum_{k\le100}2w_k\cos(n\theta_k)$, the density $\delta_{100}$ of its sign changes exists and
 $$
-0.970254230937\ \le\ \frac{\delta_{100}}{\theta_1/\pi}\ \le\ 0.970254230944 .
+0.970254230937\ \le\ \frac{\delta_{100}}{\theta_1/\pi}\ \le\ 0.970254230945 .
 $$
 This is a statement about the model $c^{(100)}_n$, not about $c_n$.
 

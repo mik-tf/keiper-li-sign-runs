@@ -15,7 +15,7 @@ Lattice shell count: Abel summation, N(r) <= (2 r ns+1)(2 r nt+1), sum_{lambda>1
 import sys, json, time, argparse
 from fractions import Fraction
 from multiprocessing import Pool
-from flint import arb, acb, ctx, fmpq
+from flint import arb, acb, ctx, fmpq, fmpz
 import flint
 
 ctx.prec = 128
@@ -196,7 +196,103 @@ def tail_bound(ns, nt, ncell, bare=False):
     return tail.upper(), Umax, mmin
 
 
+def exact_arb_to_fmpq(a):
+    """Losslessly convert an exact (rad == 0) finite arb m * 2^e to fmpq."""
+    assert a.rad() == 0, f"expected exact arb (rad == 0), got rad={a.rad()}"
+    m, e = a.man_exp()
+    if m == 0:
+        return fmpq(0)
+    if e >= 0:
+        return fmpq(m * (fmpz(2) ** int(e)), 1)
+    return fmpq(m, fmpz(2) ** int(-e))
+
+
+def exact_arb_hex(a):
+    assert a.rad() == 0
+    m, e = a.man_exp()
+    return {"man_hex": hex(int(m)), "exp2": int(e)}
+
+
+def fmpq_to_fraction(q):
+    return Fraction(int(q.p), int(q.q))
+
+
+def _format_scaled_int(n, digits):
+    sign = "-" if n < 0 else ""
+    n_abs = -int(n) if n < 0 else int(n)
+    base = 10 ** digits
+    ip, fp = divmod(n_abs, base)
+    return f"{sign}{ip}.{fp:0{digits}d}"
+
+
+def fmpq_to_decimal_lb(q, digits=12):
+    """Exact decimal string <= q with `digits` fractional digits (outward floor)."""
+    scale = fmpz(10) ** digits
+    f = (q.p * scale) // q.q
+    s = _format_scaled_int(f, digits)
+    assert Fraction(s) <= fmpq_to_fraction(q)
+    return s
+
+
+def fmpq_to_decimal_ub(q, digits=12):
+    """Exact decimal string >= q with `digits` fractional digits (outward ceiling)."""
+    scale = fmpz(10) ** digits
+    c = -((-(q.p * scale)) // q.q)
+    s = _format_scaled_int(c, digits)
+    assert Fraction(s) >= fmpq_to_fraction(q)
+    return s
+
+
+def fmpq_to_sci_ub(q, sig=8):
+    """Exact scientific decimal string >= q with `sig` significant digits (outward ceiling)."""
+    if q == 0:
+        return "0"
+    assert q > 0
+    num, den = int(q.p), int(q.q)
+    k = 0
+    if num >= den:
+        while num >= den * (10 ** (k + 1)):
+            k += 1
+    else:
+        while num * (10 ** (-k)) < den:
+            k -= 1
+    shift = (sig - 1) - k
+    if shift >= 0:
+        s_num, s_den = num * (10 ** shift), den
+    else:
+        s_num, s_den = num, den * (10 ** (-shift))
+    c = -((-s_num) // s_den)
+    if c >= 10 ** sig:
+        c = -((-c) // 10)
+        k += 1
+    cs = str(c)
+    out = f"{cs[0]}.{cs[1:]}e{k}" if sig > 1 else f"{cs}e{k}"
+    assert Fraction(out) >= Fraction(num, den)
+    return out
+
+
+def fstr_ub(x, sig=8):
+    return fmpq_to_sci_ub(exact_arb_to_fmpq(x.upper()), sig=sig)
+
+
 def fstr(x, d=12): return x.str(d, radius=False)
+
+
+def verify_mpmath_containment(lo_str, lo_q, hi_q, hi_str):
+    """Cross-check outward decimal enclosure using mpmath.iv if installed."""
+    try:
+        from mpmath import iv
+    except ImportError:
+        return False
+    iv.dps = 50
+    lo_iv = iv.mpf(lo_str)
+    hi_iv = iv.mpf(hi_str)
+    lo_ball = iv.mpf(int(lo_q.p)) / iv.mpf(int(lo_q.q))
+    hi_ball = iv.mpf(int(hi_q.p)) / iv.mpf(int(hi_q.q))
+    assert lo_iv.b <= lo_ball.a and hi_ball.b <= hi_iv.a, (
+        f"mpmath.iv containment failed: {lo_str} <= {lo_ball} <= {hi_ball} <= {hi_str}"
+    )
+    return True
 
 
 def main():
@@ -215,20 +311,20 @@ def main():
     setup(A.z, A.fs, A.ft)
     G["nt"] = A.nt; G["bound"] = A.bound
     if A.diag_nobeyond: G["Tt"] = arb(0)
-    print("M0,M1 (101..2000):", fstr(G["M0"], 6), fstr(G["M1"], 6), "T2000^2:", fstr(G["Tt"]**2, 6), flush=True)
+    print("M0,M1 (101..2000):", fstr_ub(G["M0"], 6), fstr_ub(G["M1"], 6), "T2000^2:", fstr_ub(G["Tt"]**2, 6), flush=True)
     ns, nt = A.ns, A.nt
-    print(f"flint {flint.__version__} prec {ctx.prec} N={G['N']} C={fstr(G['C'])} T2000={fstr(G['Tt'])} Sd<={fstr(G['Sd'])} "
+    print(f"flint {flint.__version__} prec {ctx.prec} N={G['N']} C={fstr(G['C'])} T2000<={fstr_ub(G['Tt'], 12)} Sd<={fstr_ub(G['Sd'], 12)} "
           f"L={G['Lfr']} hs={G['hs_fr']} ({float(G['hs_fr']):.4f}) ht={G['ht_fr']} ({float(G['ht_fr']):.4f}) "
           f"lattice {2*ns+1}x{nt+1}", flush=True)
     res = dict(flint=flint.__version__, prec=ctx.prec, ns=ns, nt=nt, L=str(G["Lfr"]), hs=str(G["hs_fr"]), ht=str(G["ht_fr"]),
-               C=fstr(G["C"], 20), T2000=fstr(G["Tt"], 12), Sd_upper=fstr(G["Sd"], 12), edgecells=A.edgecells)
+               C=fstr(G["C"], 20), T2000=fstr_ub(G["Tt"], 12), Sd_upper=fstr_ub(G["Sd"], 12), edgecells=A.edgecells)
     t = time.time()
     tb, Um, mm = tail_bound(ns, nt, A.edgecells)
     tbf, Umf, mmf = tail_bound(ns, nt, A.edgecells, bare=True)
-    print(f"tail (raw sum) DLMF env: {None if tb is None else fstr(tb,4)} Umax={fstr(Um,4)} m={mm};  bare env (numeric check only): "
-          f"{None if tbf is None else fstr(tbf,4)} Umax={fstr(Umf,4)} m={mmf}  ({time.time()-t:.0f}s)", flush=True)
-    res.update(tail_raw_dlmf=None if tb is None else fstr(tb, 8), Umax=fstr(Um, 8), mmin=mm,
-               tail_raw_bareenv_NUMERIC_ONLY=None if tbf is None else fstr(tbf, 8), Umax_bare=fstr(Umf, 8), mmin_bare=mmf)
+    print(f"tail (raw sum) DLMF env: {None if tb is None else fstr_ub(tb, 8)} Umax={fstr_ub(Um, 8)} m={mm};  bare env (numeric check only): "
+          f"{None if tbf is None else fstr_ub(tbf, 8)} Umax={fstr_ub(Umf, 8)} m={mmf}  ({time.time()-t:.0f}s)", flush=True)
+    res.update(tail_raw_dlmf=None if tb is None else fstr_ub(tb, 8), Umax=fstr_ub(Um, 8), mmin=mm,
+               tail_raw_bareenv_NUMERIC_ONLY=None if tbf is None else fstr_ub(tbf, 8), Umax_bare=fstr_ub(Umf, 8), mmin_bare=mmf)
     if A.tailonly or ((tb is None or tbf is None) and not A.floatcheck):
         json.dump(res, open(A.out, "w"), indent=1); return
     t = time.time()
@@ -248,12 +344,30 @@ def main():
         lo = scale * (c0 - e0 - tl); hi = scale * (c0 + e0 + tl)
         return lo.lower(), hi.upper()
     out = {}
+    iv_checked = False
     for name, (tl, e0) in ({} if tb is None or tbf is None else dict(thm4=(tb, err.upper()), thm4_bareenv_NUMERIC_ONLY=(tbf, err.upper()),
                                thm4p=(tb, arb(0)), thm4p_bareenv_NUMERIC_ONLY=(tbf, arb(0)))).items():
         lo, hi = br(cen, e0, tl)
-        out[name] = dict(lo=fstr(lo, 12), hi=fstr(hi, 12), width=fstr(hi - lo, 4), width_pct=float((hi - lo) * 100))
-    res.update(central_sum=cen.str(25), err_sum_upper=fstr(err.upper(), 6), abs_sum=fstr(absum, 8),
+        lo_q = exact_arb_to_fmpq(lo)
+        hi_q = exact_arb_to_fmpq(hi)
+        lo_str = fmpq_to_decimal_lb(lo_q, 12)
+        hi_str = fmpq_to_decimal_ub(hi_q, 12)
+        wid_ub = (hi - lo).upper()
+        assert fmpq_to_fraction(lo_q) <= fmpq_to_fraction(hi_q)
+        iv_checked = verify_mpmath_containment(lo_str, lo_q, hi_q, hi_str)
+        out[name] = dict(
+            lo=lo_str,
+            hi=hi_str,
+            width=fstr_ub(wid_ub, 4),
+            width_pct=float(wid_ub * 100),
+            lo_hex=exact_arb_hex(lo),
+            hi_hex=exact_arb_hex(hi),
+            lo_exact_rational=f"{lo_q.p}/{lo_q.q}",
+            hi_exact_rational=f"{hi_q.p}/{hi_q.q}",
+        )
+    res.update(central_sum=cen.str(25), err_sum_upper=fstr_ub(err.upper(), 6), abs_sum=fstr_ub(absum, 8),
                ratio_center_K100=fstr(scale * cen, 12), results=out,
+               outward_rounding_verified=True, mpmath_iv_containment_verified=iv_checked,
                lattice_points=(2 * ns + 1) * (nt + 1), run_seconds=run_s, total_seconds=time.time() - t00,
                th1_over_pi=fstr(den, 12), workers=A.workers)
     print(json.dumps(res["results"], indent=1), flush=True)
